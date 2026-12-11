@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NyayaBrief — Role & Citation Workspace (Part 2)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- PDF.js from CDN to render real PDFs and jump to pages -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <!-- Top Bar: Brand, Demo Role Switcher, Citizen-Only Language Selector -->
+  <header class="topbar">
+    <div class="brand">
+      <strong>NyayaBrief</strong>
+      <span class="badge">Part 2 UI</span>
+    </div>
+
+    <div class="controls">
+      <!-- Quick Role Switcher for Live Hackathon Demos -->
+      <label for="quickRoleSwitch">Role:</label>
+      <select id="quickRoleSwitch">
+        <option value="lawyer">Lawyer</option>
+        <option value="student">Student</option>
+        <option value="citizen">Citizen</option>
+      </select>
+
+      <!-- Shown ONLY when role === "citizen" -->
+      <div id="citizenLangBox" class="hidden">
+        <label for="citizenLang">Language:</label>
+        <select id="citizenLang">
+          <option value="en">English</option>
+          <option value="kn">Kannada (ಕನ್ನಡ)</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="ta">Tamil (தமிழ்)</option>
+        </select>
+      </div>
+
+      <button id="backToLoginBtn" class="btn-secondary">Login Screen</button>
+    </div>
+  </header>
+
+  <!-- 1. Login & Role Picker Screen -->
+  <section id="loginScreen" class="login-card">
+    <h1>Access Judgment Workspace</h1>
+    <p>Select your role to open a tailored view and verify every point against the source PDF.</p>
+
+    <form id="loginForm">
+      <div class="field">
+        <label for="userName">Your Name (optional for demo)</label>
+        <input id="userName" type="text" placeholder="e.g., Advocate Rao / Ananya / Ramesh" />
+      </div>
+
+      <div class="field">
+        <label>Choose Role</label>
+        <div class="role-grid">
+          <label class="role-option">
+            <input type="radio" name="role" value="lawyer" checked />
+            <span><strong>Lawyer</strong><small>Arguments, issues, IPC→BNS & citations</small></span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="student" />
+            <span><strong>Student</strong><small>Facts, legal principles & study notes</small></span>
+          </label>
+          <label class="role-option">
+            <input type="radio" name="role" value="citizen" />
+            <span><strong>Citizen</strong><small>Plain summary + regional language</small></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="loginCitizenLangBox" class="field hidden">
+        <label for="loginCitizenLang">Preferred Regional Language (Citizen only)</label>
+        <select id="loginCitizenLang">
+          <option value="en">English</option>
+          <option value="kn">Kannada (ಕನ್ನಡ)</option>
+          <option value="hi">Hindi (हिन्दी)</option>
+          <option value="ta">Tamil (தமிழ்)</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn-primary">Enter Workspace</button>
+    </form>
+  </section>
+
+  <!-- 2. Split-Screen Workspace (Left: PDF Viewer | Right: Role Dashboard + Ask the Case) -->
+  <main id="workspaceScreen" class="split-layout hidden">
+    <!-- Left Pane: PDF Citation Viewer -->
+    <section class="pane pdf-pane">
+      <div class="pane-header">
+        <h2>Judgment PDF Viewer</h2>
+        <div class="pdf-actions">
+          <input type="file" id="pdfUpload" accept="application/pdf" />
+          <button id="prevPageBtn" class="btn-small">Prev</button>
+          <span id="pageIndicator">Page 1 / 1</span>
+          <button id="nextPageBtn" class="btn-small">Next</button>
+        </div>
+      </div>
+
+      <div id="activeQuoteBanner" class="quote-banner hidden">
+        <strong>Highlighted Source Quote:</strong>
+        <span id="activeQuoteText"></span>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="pdfCanvas"></canvas>
+      </div>
+    </section>
+
+    <!-- Right Pane: Role-Specific Dashboard + Grounded Q&A -->
+    <section class="pane dashboard-pane">
+      <div class="pane-header">
+        <h2 id="dashboardTitle">Lawyer Dashboard</h2>
+        <span id="userGreeting" class="muted"></span>
+      </div>
+
+      <!-- Dashboard A: Lawyer -->
+      <div id="lawyerDashboard" class="role-dashboard">
+        <h3>Key Legal Issues & Arguments</h3>
+        <div id="lawyerPoints"></div>
+
+        <h3>IPC / CrPC → BNS / BNSS Mapping</h3>
+        <div id="statuteList"></div>
+      </div>
+
+      <!-- Dashboard B: Student -->
+      <div id="studentDashboard" class="role-dashboard hidden">
+        <h3>Case Brief & Core Legal Principles</h3>
+        <div id="studentPoints"></div>
+      </div>
+
+      <!-- Dashboard C: Citizen -->
+      <div id="citizenDashboard" class="role-dashboard hidden">
+        <h3>What This Order Means for You</h3>
+        <div id="citizenPoints"></div>
+      </div>
+
+      <!-- Grounded "Ask the Case" Box -->
+      <div class="qa-box">
+        <h3>Ask the Case</h3>
+        <div class="qa-row">
+          <input id="askInput" type="text" placeholder="Ask a question grounded in this judgment..." />
+          <button id="askBtn" class="btn-primary">Ask</button>
+        </div>
+        <div id="askAnswer" class="qa-answer muted">
+          Answers will appear here with page references.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
